@@ -1,0 +1,65 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// Blue a month out, amber two weeks out, red for the last week, the grace period and read-only mode. Amber and red
+// match the SMS credit banner. Colours are set here (not from the theme) so the warning reads the same in light and
+// dark mode, and they keep 4.5:1 contrast with their text.
+.subscription-banner {
+  --subscription-banner-bg: #fff4e5;
+  --subscription-banner-border: #f0a020;
+  --subscription-banner-text: #663c00;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 16px 0;
+  padding: 10px 16px;
+  border: 1px solid var(--subscription-banner-border);
+  border-left-width: 6px;
+  border-radius: 6px;
+  background: var(--subscription-banner-bg);
+  color: var(--subscription-banner-text);
+
+  &.info {
+    --subscription-banner-bg: #e8f1fb;
+    --subscription-banner-border: #1565c0;
+    --subscription-banner-text: #0d3c61;
+  }
+
+  &.critical {
+    --subscription-banner-bg: #fdecea;
+    --subscription-banner-border: #d32f2f;
+    --subscription-banner-text: #611a15;
+  }
+}
+
+.subscription-banner-icon {
+  flex: none;
+  color: var(--subscription-banner-border);
+}
+
+.subscription-banner-text {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.subscription-banner-action {
+  flex: none;
+  color: var(--subscription-banner-text);
+  font-weight: 600;
+}
+
+@media (width <= 600px) {
+  .subscription-banner {
+    flex-wrap: wrap;
+    margin: 8px 8px 0;
+  }
+}

@@ -1,0 +1,222 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container subscription-page">
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  } @else if (failed) {
+    <mat-card>
+      <mat-card-content class="empty-state">
+        <mat-icon>cloud_off</mat-icon>
+        <div>
+          <h3>Couldn't load the subscription</h3>
+          <p>Check your connection and try again.</p>
+        </div>
+        <button mat-button type="button" (click)="load()">Try again</button>
+      </mat-card-content>
+    </mat-card>
+  } @else if (details) {
+    <!-- Current period -->
+    <mat-card class="summary-card" [ngClass]="'tone-' + tone">
+      <mat-card-content>
+        <div class="summary-header">
+          <div>
+            <span class="kicker">RacinePay Premium</span>
+            <h2 class="summary-title">
+              {{ noSubscription ? 'Subscription' : planLabel }}
+              <span class="status-pill" [ngClass]="'status-pill-' + tone">
+                {{ summary.key | translate: summary.params }}
+              </span>
+            </h2>
+            <p class="muted">
+              @if (status?.lastSyncedAt) {
+                Last updated from Racine Solutions · {{ status.lastSyncedAt | date: 'dd MMM yyyy, HH:mm' }}
+              } @else {
+                Nothing has been received from Racine Solutions yet.
+              }
+            </p>
+          </div>
+        </div>
+
+        @if (noSubscription) {
+          <p class="empty-note">
+            No paid period covers today. Once Racine Solutions records a payment, its dates appear here.
+          </p>
+        } @else {
+          <div class="metrics-grid">
+            <div class="metric">
+              <span class="metric-label">Covered from</span>
+              <span class="metric-value">{{ periodStart | dateFormat }}</span>
+              <span class="metric-hint">Start of current period</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Covered until</span>
+              <span class="metric-value">{{ status.coveredUntil | dateFormat }}</span>
+              <span class="metric-hint">Last day of access</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Next payment due</span>
+              <span class="metric-value">{{ status.dueDate | dateFormat }}</span>
+              <span class="metric-hint">
+                @if (status.graceDays > 0) {
+                  Grace until {{ status.graceEndsOn | dateFormat }}
+                } @else {
+                  {{ status.onExpiry === 'READ_ONLY' ? 'Read-only from this date' : 'Sign-in stops on this date' }}
+                }
+              </span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">{{ status.level === 'GRACE' ? 'Grace days left' : 'Days left' }}</span>
+              <span class="metric-value">{{ status.level === 'GRACE' ? graceLeft : daysLeft }}</span>
+              <span class="metric-hint">of {{ status.level === 'GRACE' ? status.graceDays : periodDays }}</span>
+            </div>
+          </div>
+
+          <div class="period-bar">
+            <span>{{ periodStart | dateFormat }}</span>
+            <div
+              class="usage-bar"
+              role="progressbar"
+              aria-label="Share of the current period used"
+              [attr.aria-valuenow]="percentUsed"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <div class="usage-bar-fill" [style.width.%]="percentUsed"></div>
+            </div>
+            <span>{{ status.coveredUntil | dateFormat }}</span>
+          </div>
+          <p class="muted period-used">Period used: {{ percentUsed }}%</p>
+        }
+
+        <div class="expiry-note">
+          <mat-icon>{{ status?.onExpiry === 'READ_ONLY' ? 'lock_open' : 'lock' }}</mat-icon>
+          <span>
+            <strong>When the subscription expires:</strong>
+            {{ expiryDescription }}
+          </span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- How to renew -->
+    @if (details.renewal) {
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>How to renew</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <dl class="renewal-list">
+            @if (details.renewal.amount) {
+              <dt>Amount</dt>
+              <dd>{{ details.renewal.currency }} {{ details.renewal.amount | number: '1.0-2' }}</dd>
+            }
+            @if (details.renewal.payTo) {
+              <dt>Pay to</dt>
+              <dd>{{ details.renewal.payTo }}</dd>
+            }
+            @if (details.renewal.supportName || details.renewal.supportEmail || details.renewal.supportPhone) {
+              <dt>Questions</dt>
+              <dd>
+                {{ details.renewal.supportName }}
+                @if (details.renewal.supportEmail) {
+                  · <a [href]="'mailto:' + details.renewal.supportEmail">{{ details.renewal.supportEmail }}</a>
+                }
+                @if (details.renewal.supportPhone) {
+                  · {{ details.renewal.supportPhone }}
+                }
+              </dd>
+            }
+          </dl>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    <!-- Payments -->
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Payments</mat-card-title>
+        <mat-card-subtitle>Each payment and the period it covered</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (details.payments.length) {
+          <div class="table-scroll">
+            <table class="plain-table">
+              <thead>
+                <tr>
+                  <th>Paid on</th>
+                  <th>Reference</th>
+                  <th class="numeric">Amount</th>
+                  <th>Period covered</th>
+                  <th>Method</th>
+                  <th>Paid by</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (payment of details.payments; track $index) {
+                  <tr>
+                    <td>{{ payment.paidOn | dateFormat }}</td>
+                    <td>{{ payment.reference || '—' }}</td>
+                    <td class="numeric">{{ payment.currency }} {{ payment.amount | number: '1.0-2' }}</td>
+                    <td>{{ payment.periodStart | dateFormat }} – {{ payment.periodEnd | dateFormat }}</td>
+                    <td>{{ methodLabel(payment.method) }}</td>
+                    <td>{{ payment.paidBy || '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="empty-note">No payments received yet.</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Reminder contacts -->
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Reminder contacts</mat-card-title>
+        <mat-card-subtitle>From Racine Solutions</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (details.contacts.length) {
+          <div class="table-scroll">
+            <table class="plain-table">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Mobile</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (contact of details.contacts; track $index) {
+                  <tr>
+                    <td>{{ roleLabel(contact.role) }}</td>
+                    <td>{{ contact.fullName || '—' }}</td>
+                    <td>{{ contact.email || '—' }}</td>
+                    <td>{{ contact.mobile || '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="muted reminder-note">{{ reminderSentence }}</p>
+        } @else {
+          <p class="empty-note">No contacts received yet, so no reminders can be sent.</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <p class="muted footer-note">
+      This page is read-only. Payments and contacts are managed by Racine Solutions. To renew or change a contact, call
+      your account manager.
+    </p>
+  }
+</div>

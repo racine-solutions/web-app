@@ -7,8 +7,8 @@
 -->
 
 <div class="container">
-  <div class="layout-row responsive-column gap-20px">
-    <div class="flex-50">
+  <div class="feature-grid">
+    <div class="feature-cell">
       <mat-card class="feature-card" [routerLink]="['sms']">
         <mat-card-content class="feature-card-content">
           <mat-icon class="feature-icon">
@@ -21,13 +21,38 @@
         </mat-card-content>
       </mat-card>
     </div>
-    <div class="flex-50" *mifosxHasPermission="'READ_COMMCAMPAIGN'">
+    <div class="feature-cell" *mifosxHasPermission="'READ_COMMCAMPAIGN'">
       <mat-card class="feature-card" [routerLink]="['campaigns']">
         <mat-card-content class="feature-card-content">
           <mat-icon class="feature-icon">campaign</mat-icon>
           <div>
             <h3 class="feature-title">Campaigns</h3>
             <p class="feature-description">Templates, audiences and approved SMS campaigns</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+    <div class="feature-cell" *mifosxHasPermission="'READ_TENANTSUBSCRIPTION'">
+      <mat-card class="feature-card" [routerLink]="['subscription']">
+        <mat-card-content class="feature-card-content">
+          <mat-icon class="feature-icon">event_available</mat-icon>
+          <div class="feature-text">
+            <div class="feature-title-row">
+              <h3 class="feature-title">Subscription</h3>
+              @if (status) {
+                <span class="status-pill" [ngClass]="'status-pill-' + tone">
+                  {{ summary.key | translate: summary.params }}
+                </span>
+              }
+            </div>
+            <p class="feature-description">
+              @if (status?.coveredUntil) {
+                {{ status.plan === 'MONTHLY' ? 'Monthly' : 'Annual' }} plan · covered until
+                {{ status.coveredUntil | dateFormat }}
+              } @else {
+                RacinePay plan, payments and renewal
+              }
+            </p>
           </div>
         </mat-card-content>
       </mat-card>

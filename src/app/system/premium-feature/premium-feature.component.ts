@@ -7,13 +7,21 @@
  */
 
 /** Angular Imports */
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
+/** Custom Imports */
+import {
+  SubscriptionStatus,
+  statusSummary,
+  statusTone
+} from 'app/shared/subscription-banner/subscription-status.model';
+import { SubscriptionStatusService } from 'app/shared/subscription-banner/subscription-status.service';
+
 /**
- * Premium Feature component.
+ * Premium Feature component: SMS, Campaigns and the RacinePay subscription.
  */
 @Component({
   selector: 'mifosx-premium-feature',
@@ -25,4 +33,28 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     FaIconComponent
   ]
 })
-export class PremiumFeatureComponent {}
+export class PremiumFeatureComponent implements OnInit {
+  private subscriptionService = inject(SubscriptionStatusService);
+  private changeDetector = inject(ChangeDetectorRef);
+
+  /** Shown as a pill on the Subscription card; stays null if the call fails. */
+  status: SubscriptionStatus | null = null;
+
+  ngOnInit() {
+    this.subscriptionService.getStatus().subscribe({
+      next: (status) => {
+        this.status = status;
+        this.changeDetector.markForCheck();
+      },
+      error: () => {}
+    });
+  }
+
+  get summary() {
+    return statusSummary(this.status);
+  }
+
+  get tone() {
+    return statusTone(this.status?.level);
+  }
+}

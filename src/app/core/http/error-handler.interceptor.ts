@@ -28,6 +28,7 @@ import { environment } from '../../../environments/environment';
 import { Logger } from '../logger/logger.service';
 import { AlertService } from '../alert/alert.service';
 import { TranslateService } from '@ngx-translate/core';
+import { SubscriptionRestrictionService } from 'app/shared/subscription-banner/subscription-restriction.service';
 
 /** Initialize Logger */
 const log = new Logger('ErrorHandlerInterceptor');
@@ -45,6 +46,7 @@ export const SKIP_GLOBAL_ERROR_HANDLER = new HttpContextToken<boolean>(() => fal
 export class ErrorHandlerInterceptor implements HttpInterceptor {
   private alertService = inject(AlertService);
   private translate = inject(TranslateService);
+  private subscriptionRestrictions = inject(SubscriptionRestrictionService);
   private databaseErrorCodes: string[] = [
     'error.msg.data.integrity.issue.entity.duplicated',
     'error.msg.data.integrity.issue'
@@ -78,6 +80,11 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
   private handleError(response: HttpErrorResponse, request: HttpRequest<any>): Observable<HttpEvent<any>> {
     const status = response.status;
     const errorBody = this.parseErrorBody(response.error);
+
+    // RPAY-149: an expired RacinePay subscription signs the user out or explains read-only mode in a dialog
+    if (this.subscriptionRestrictions.handle(status, errorBody)) {
+      throw response;
+    }
 
     // Translate top-level globalisation code if present
     const rawTopLevelMessage = errorBody?.defaultUserMessage || errorBody?.developerMessage;

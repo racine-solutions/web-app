@@ -16,8 +16,10 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import {
   SubscriptionDetails,
+  SubscriptionReminders,
   distinctReminderNumbers,
   graceDaysLeft,
+  reminderLabel,
   statusSummary,
   statusTone
 } from 'app/shared/subscription-banner/subscription-status.model';
@@ -52,6 +54,8 @@ export class PremiumFeatureSubscriptionComponent implements OnInit {
   private changeDetector = inject(ChangeDetectorRef);
 
   details: SubscriptionDetails | null = null;
+  /** Loaded on its own: if it fails the rest of the page still shows. */
+  reminders: SubscriptionReminders | null = null;
   loading = true;
   failed = false;
 
@@ -74,6 +78,22 @@ export class PremiumFeatureSubscriptionComponent implements OnInit {
         this.changeDetector.markForCheck();
       }
     });
+    this.subscriptionService.getReminders().subscribe({
+      next: (reminders) => {
+        this.reminders = reminders;
+        this.changeDetector.markForCheck();
+      },
+      error: () => {}
+    });
+  }
+
+  reminderLabel(kind: string): string {
+    return reminderLabel(kind);
+  }
+
+  /** Reminders still to come for the current due date. */
+  get nextReminders(): { kind: string; sendOn: string }[] {
+    return this.reminders?.next || [];
   }
 
   get status() {
@@ -162,7 +182,17 @@ export class PremiumFeatureSubscriptionComponent implements OnInit {
 
   /** Recipients of reminder emails, once each. */
   get reminderEmails(): string[] {
-    return [...new Set((this.details?.contacts || []).map((c) => c.email).filter((e): e is string => !!e))];
+    const seen = new Set<string>();
+    const emails: string[] = [];
+    for (const contact of this.details?.contacts || []) {
+      const email = contact.email?.trim();
+      // Same rule as the server: addresses differing only in case get one email
+      if (email && !seen.has(email.toLowerCase())) {
+        seen.add(email.toLowerCase());
+        emails.push(email);
+      }
+    }
+    return emails;
   }
 
   /** Who each reminder reaches, in words. */

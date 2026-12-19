@@ -223,3 +223,37 @@
 .footer-note {
   font-size: 0.85rem;
 }
+
+.next-reminders {
+  margin: 0 0 0.75rem;
+}
+
+.plain-table .wrap {
+  white-space: normal;
+}
+
+.reminder-status {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #eceff1;
+  color: #37474f;
+
+  &.reminder-sent {
+    background: #e6f4ea;
+    color: #1e4620;
+  }
+
+  &.reminder-failed {
+    background: #fdecea;
+    color: #611a15;
+  }
+}
+
+.reminder-detail {
+  max-width: 320px;
+  overflow: hidden;
+  font-size: 0.8rem;
+  white-space: normal;
+}

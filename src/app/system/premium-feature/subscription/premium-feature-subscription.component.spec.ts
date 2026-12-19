@@ -21,7 +21,8 @@ import { SubscriptionDetails } from 'app/shared/subscription-banner/subscription
 describe('PremiumFeatureSubscriptionComponent', () => {
   let fixture: ComponentFixture<PremiumFeatureSubscriptionComponent>;
   let response: () => any;
-  const get = jest.fn((..._args: any[]) => response());
+  let reminders: () => any;
+  const get = jest.fn((url: string, ..._args: any[]) => (url.endsWith('/reminders') ? reminders() : response()));
 
   const details: SubscriptionDetails = {
     status: {
@@ -65,6 +66,7 @@ describe('PremiumFeatureSubscriptionComponent', () => {
 
   beforeEach(async () => {
     get.mockClear();
+    reminders = () => of({ enabled: true, sent: [], next: [] });
     await TestBed.configureTestingModule({
       imports: [
         PremiumFeatureSubscriptionComponent,
@@ -118,6 +120,23 @@ describe('PremiumFeatureSubscriptionComponent', () => {
     expect(page.textContent).toContain('one email to all 2 contacts');
   });
 
+  it('counts addresses that differ only in case once, as the server does', () => {
+    const page = render(() =>
+      of({
+        ...details,
+        contacts: [
+          ...details.contacts,
+          { role: 'OTHER', fullName: 'Ann', email: 'JANE@example-sacco.ug', mobile: '0700000001' }
+        ]
+      })
+    );
+    expect(fixture.componentInstance.reminderEmails).toEqual([
+      'jane@example-sacco.ug',
+      'finance@example-sacco.ug'
+    ]);
+    expect(page.textContent).toContain('one email to all 2 contacts');
+  });
+
   it('describes the grace period and read-only mode', () => {
     render(() => of(details));
     expect(fixture.componentInstance.expiryDescription).toContain('for 7 days after the due date');
@@ -135,5 +154,58 @@ describe('PremiumFeatureSubscriptionComponent', () => {
   it('offers to try again when the call fails', () => {
     const page = render(() => throwError(() => new Error('offline')));
     expect(page.textContent).toContain("Couldn't load the subscription");
+  });
+
+  it('lists the reminders sent and the next ones', () => {
+    reminders = () =>
+      of({
+        enabled: true,
+        sent: [
+          {
+            kind: 'DUE_16',
+            dueDate: '2027-01-15',
+            channel: 'SMS',
+            recipient: '256785154434',
+            status: 'FAILED',
+            detail: 'HTTP 200 {"Status":"Failed"}',
+            attempts: 1,
+            createdAt: '2026-12-30T05:00:00Z',
+            lastAttemptAt: '2026-12-30T05:00:00Z'
+          },
+          {
+            kind: 'DUE_16',
+            dueDate: '2027-01-15',
+            channel: 'EMAIL',
+            recipient: 'jane@example-sacco.ug, finance@example-sacco.ug',
+            status: 'SENT',
+            attempts: 1,
+            createdAt: '2026-12-30T05:00:00Z',
+            lastAttemptAt: '2026-12-30T05:00:00Z'
+          }
+        ],
+        next: [
+          { kind: 'DUE_9', sendOn: '2027-01-06' },
+          { kind: 'DUE_DATE', sendOn: '2027-01-15' }
+        ]
+      });
+    const page = render(() => of(details));
+    expect(page.textContent).toContain('16 days before');
+    expect(page.textContent).toContain('tried 1 of 3');
+    expect(page.textContent).toContain('(9 days before)');
+    expect(page.textContent).toContain('(due date)');
+    expect(page.querySelectorAll('.reminder-sent').length).toBe(1);
+  });
+
+  it('says when reminders are off on the server', () => {
+    reminders = () => of({ enabled: false, sent: [], next: [] });
+    const page = render(() => of(details));
+    expect(page.textContent).toContain('Reminders are switched off on this server');
+  });
+
+  it('still shows the page when the reminders call fails', () => {
+    reminders = () => throwError(() => new Error('offline'));
+    const page = render(() => of(details));
+    expect(page.textContent).toContain('RCP-2026-0114');
+    expect(page.textContent).not.toContain('Emails and SMS sent');
   });
 });

@@ -77,6 +77,45 @@ export interface SubscriptionDetails {
   renewal?: SubscriptionRenewal | null;
 }
 
+/** One renewal reminder email or SMS, from GET /racine/subscription/reminders. */
+export interface SubscriptionReminderSent {
+  kind: string;
+  dueDate?: string;
+  channel: 'EMAIL' | 'SMS';
+  recipient: string;
+  /** SENT, FAILED (tried again on the next run, up to three times), SKIPPED (not set up on the server) or SENDING. */
+  status: 'SENT' | 'FAILED' | 'SKIPPED' | 'SENDING';
+  detail?: string;
+  attempts: number;
+  createdAt?: string;
+  lastAttemptAt?: string;
+}
+
+/** Whether the server sends reminders, the latest ones and those still to come. */
+export interface SubscriptionReminders {
+  enabled: boolean;
+  sent: SubscriptionReminderSent[];
+  next: { kind: string; sendOn: string }[];
+}
+
+/** A reminder's name in words, e.g. "9 days before" or "New subscription". */
+export function reminderLabel(kind: string): string {
+  const ahead = /^DUE_(\d+)$/.exec(kind || '');
+  if (ahead) {
+    return `${ahead[1]} days before`;
+  }
+  switch (kind) {
+    case 'DUE_DATE':
+      return 'Due date';
+    case 'GRACE_END':
+      return 'Grace period ended';
+    case 'NEW_SUBSCRIPTION':
+      return 'New subscription';
+    default:
+      return kind;
+  }
+}
+
 /** Levels that show the banner. */
 export const BANNER_LEVELS: SubscriptionLevel[] = [
   'NOTICE',

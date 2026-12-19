@@ -11,7 +11,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { SKIP_GLOBAL_ERROR_HANDLER } from 'app/core/http/error-handler.interceptor';
-import { SubscriptionDetails, SubscriptionStatus } from './subscription-status.model';
+import { SubscriptionDetails, SubscriptionReminders, SubscriptionStatus } from './subscription-status.model';
 
 /**
  * Reads the institution's RacinePay subscription. Racine Solutions pushes it to Fineract, so these calls never reach
@@ -31,6 +31,11 @@ export class SubscriptionStatusService {
   /** Status, payments, reminder contacts and how to renew; needs READ_TENANTSUBSCRIPTION. */
   getDetails(): Observable<SubscriptionDetails> {
     return this.http.get<SubscriptionDetails>('/racine/subscription', { context: this.quiet() });
+  }
+
+  /** Reminders sent to the contacts and those still to come; needs READ_TENANTSUBSCRIPTION. */
+  getReminders(): Observable<SubscriptionReminders> {
+    return this.http.get<SubscriptionReminders>('/racine/subscription/reminders', { context: this.quiet() });
   }
 
   private quiet(): HttpContext {

@@ -1,0 +1,108 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@if (status && visible) {
+  <div
+    class="subscription-banner"
+    [class.info]="tone === 'info'"
+    [class.critical]="tone === 'critical'"
+    role="alert"
+    aria-live="polite"
+  >
+    <mat-icon class="subscription-banner-icon">{{ icon }}</mat-icon>
+    <div class="subscription-banner-text">
+      @switch (status.level) {
+        @case ('NOTICE') {
+          <span>
+            {{
+              'labels.text.Subscription notice'
+                | translate
+                  : {
+                      date: (status.dueDate | dateFormat),
+                      days: (dayCountKey(status.daysLeft) | translate: { count: status.daysLeft })
+                    }
+            }}
+          </span>
+        }
+        @case ('WARNING') {
+          <strong>
+            {{
+              'labels.text.Subscription due in title'
+                | translate: { days: (dayCountKey(status.daysLeft) | translate: { count: status.daysLeft }) }
+            }}
+          </strong>
+          <span>
+            {{ 'labels.text.Subscription warning detail' | translate: { date: (status.dueDate | dateFormat) } }}
+          </span>
+        }
+        @case ('CRITICAL') {
+          @if (status.daysLeft === 1) {
+            <strong>{{ 'labels.text.Subscription last day title' | translate }}</strong>
+            <span>
+              @if (status.graceDays > 0) {
+                {{ 'labels.text.Subscription last day detail' | translate: { date: (status.dueDate | dateFormat) } }}
+                {{ consequenceKey | translate: { date: (status.restrictedFrom | dateFormat) } }}
+              } @else {
+                {{ lastDayKey | translate: { date: (status.dueDate | dateFormat) } }}
+              }
+            </span>
+          } @else {
+            <strong>
+              {{
+                'labels.text.Subscription due in title'
+                  | translate: { days: (dayCountKey(status.daysLeft) | translate: { count: status.daysLeft }) }
+              }}
+            </strong>
+            <span>
+              @if (status.graceDays > 0) {
+                {{ 'labels.text.Subscription critical detail' | translate: { date: (status.dueDate | dateFormat) } }}
+              }
+              {{ consequenceKey | translate: { date: (status.restrictedFrom | dateFormat) } }}
+            </span>
+          }
+        }
+        @case ('GRACE') {
+          <strong>
+            {{
+              'labels.text.Subscription grace title'
+                | translate: { days: (dayCountKey(graceLeft) | translate: { count: graceLeft }) }
+            }}
+          </strong>
+          <span>
+            {{
+              'labels.text.Subscription grace detail'
+                | translate: { due: (status.dueDate | dateFormat), until: (status.graceEndsOn | dateFormat) }
+            }}
+            {{ consequenceKey | translate: { date: (status.restrictedFrom | dateFormat) } }}
+          </span>
+        }
+        @case ('EXPIRED') {
+          @if (status.onExpiry === 'READ_ONLY') {
+            <strong>{{ 'labels.text.Subscription read only title' | translate }}</strong>
+            <span>
+              {{ 'labels.text.Subscription read only detail' | translate: { date: (status.dueDate | dateFormat) } }}
+            </span>
+          } @else {
+            <strong>{{ 'labels.text.Subscription expired title' | translate }}</strong>
+            <span>
+              {{ 'labels.text.Subscription expired detail' | translate: { date: (status.dueDate | dateFormat) } }}
+            </span>
+          }
+        }
+      }
+    </div>
+    <a
+      class="subscription-banner-action"
+      mat-button
+      [routerLink]="['/system', 'premium-feature', 'subscription']"
+      *mifosxHasPermission="'READ_TENANTSUBSCRIPTION'"
+    >
+      {{ 'labels.text.View subscription' | translate }}
+    </a>
+  </div>
+}

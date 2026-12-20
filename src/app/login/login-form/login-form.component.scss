@@ -437,3 +437,18 @@
     transform: translateY(0);
   }
 }
+
+// Red like the subscription banner; set here so it reads the same in light and dark mode.
+.subscription-expired {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid #d32f2f;
+  border-left-width: 6px;
+  border-radius: 6px;
+  background: #fdecea;
+  color: #611a15;
+  line-height: 1.4;
+}

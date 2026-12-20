@@ -6,6 +6,14 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
+<!-- RPAY-149: sign-in paused because the RacinePay subscription has expired -->
+@if (subscriptionMessage$ | async; as subscriptionMessage) {
+  <div class="subscription-expired" role="alert">
+    <strong>Subscription expired</strong>
+    <span>{{ subscriptionMessage }}</span>
+  </div>
+}
+
 <!-- Basic Auth: Username/password form -->
 @if (!oauthEnabled) {
   <div>

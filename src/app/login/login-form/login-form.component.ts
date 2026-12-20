@@ -16,6 +16,7 @@ import { finalize } from 'rxjs/operators';
 
 /** Custom Services */
 import { AuthenticationService } from '../../core/authentication/authentication.service';
+import { SubscriptionRestrictionService } from 'app/shared/subscription-banner/subscription-restriction.service';
 import { MatPrefix } from '@angular/material/form-field';
 import { M3IconComponent } from '../../shared/m3-ui/m3-icon/m3-icon.component';
 import { M3ButtonComponent } from '../../shared/m3-ui/m3-button/m3-button.component';
@@ -46,6 +47,10 @@ export class LoginFormComponent implements OnInit {
   private formBuilder = inject(FormBuilder);
   private authenticationService = inject(AuthenticationService);
   private translateService = inject(TranslateService);
+  private subscriptionRestrictions = inject(SubscriptionRestrictionService);
+
+  /** Why sign-in is paused when the RacinePay subscription has expired; shown above the form. */
+  subscriptionMessage$ = this.subscriptionRestrictions.signInMessage$;
   minPasswordLength = environment.minPasswordLength;
 
   /** Login form group. */
@@ -72,6 +77,7 @@ export class LoginFormComponent implements OnInit {
    * Authenticates the user if the credentials are valid.
    */
   login() {
+    this.subscriptionRestrictions.clearSignInMessage();
     this.loading = true;
     this.loginForm.disable();
     this.authenticationService

@@ -35,3 +35,56 @@
 .feature-description {
   opacity: 0.7;
 }
+
+.feature-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.feature-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+// Status in words, coloured like the banner: green while active, then blue, amber and red as the due date nears.
+.status-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #eceff1;
+  color: #37474f;
+
+  &.status-pill-ok {
+    background: #e6f4ea;
+    color: #1e4620;
+  }
+
+  &.status-pill-info {
+    background: #e8f1fb;
+    color: #0d3c61;
+  }
+
+  &.status-pill-warning {
+    background: #fff4e5;
+    color: #663c00;
+  }
+
+  &.status-pill-critical {
+    background: #fdecea;
+    color: #611a15;
+  }
+}
+
+// Wraps to as many columns as fit: two side by side on a laptop, one on a phone.
+.feature-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.feature-cell {
+  flex: 1 1 320px;
+}

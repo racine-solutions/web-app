@@ -53,6 +53,7 @@ import { PremiumFeatureComponent } from './premium-feature/premium-feature.compo
 import { SmsAccountResolver } from './premium-feature/sms/sms-account.resolver';
 import { SmsMessagesComponent } from './premium-feature/sms/sms-messages.component';
 import { PremiumFeatureSmsComponent } from './premium-feature/sms/premium-feature-sms.component';
+import { PremiumFeatureSubscriptionComponent } from './premium-feature/subscription/premium-feature-subscription.component';
 import { SmsWalletTransactionsComponent } from './premium-feature/sms/sms-wallet-transactions.component';
 import { CampaignListComponent } from './premium-feature/campaigns/campaign-list/campaign-list.component';
 import { TemplateListComponent } from './premium-feature/campaigns/template-list/template-list.component';
@@ -673,6 +674,11 @@ const routes: Routes = [
                   component: SmsWalletTransactionsComponent
                 }
               ]
+            },
+            {
+              path: 'subscription',
+              data: { title: 'Subscription', breadcrumb: 'Subscription' },
+              component: PremiumFeatureSubscriptionComponent
             },
             {
               path: 'campaigns',

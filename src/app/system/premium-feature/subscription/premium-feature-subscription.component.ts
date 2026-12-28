@@ -16,8 +16,12 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import {
   SubscriptionDetails,
+  SubscriptionPayment,
   SubscriptionReminders,
+  balanceOf,
   distinctReminderNumbers,
+  outstandingBalance,
+  priceOf,
   graceDaysLeft,
   reminderLabel,
   statusSummary,
@@ -89,6 +93,28 @@ export class PremiumFeatureSubscriptionComponent implements OnInit {
 
   reminderLabel(kind: string): string {
     return reminderLabel(kind);
+  }
+
+  priceOf(payment: SubscriptionPayment): number {
+    return priceOf(payment);
+  }
+
+  balanceOf(payment: SubscriptionPayment): number {
+    return balanceOf(payment);
+  }
+
+  /** What the institution still owes on part-paid subscriptions; zero when fully paid. */
+  get owed(): number {
+    return outstandingBalance(this.details);
+  }
+
+  get owedCurrency(): string {
+    return this.status?.outstanding?.currency || this.details?.payments?.[0]?.currency || 'UGX';
+  }
+
+  /** True when any payment shows a price, so the table needs the Price and Balance columns. */
+  get showsBalances(): boolean {
+    return (this.details?.payments || []).some((p) => priceOf(p) !== p.amount || balanceOf(p) > 0 || !!p.waivedAmount);
   }
 
   /** Reminders still to come for the current due date. */

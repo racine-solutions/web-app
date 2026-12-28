@@ -28,6 +28,37 @@
   padding: 0.5rem 0;
 }
 
+.status-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  &.status-active {
+    background: #e6f4ea;
+    color: #1e4620;
+  }
+
+  &.status-reversed {
+    background: #eceff1;
+    color: #37474f;
+  }
+}
+
+.reversal-detail {
+  max-width: 18rem;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  white-space: normal;
+  opacity: 0.75;
+}
+
+.reversed-row td.mat-column-amount,
+.reversed-row td.mat-column-smsCredit {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
 .no-data-cell {
   padding: 1rem;
   text-align: center;

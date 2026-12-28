@@ -208,4 +208,35 @@ describe('PremiumFeatureSubscriptionComponent', () => {
     expect(page.textContent).toContain('RCP-2026-0114');
     expect(page.textContent).not.toContain('Emails and SMS sent');
   });
+
+  it('shows the balance owed and the price, paid and balance of a part-paid subscription', () => {
+    const partPaid: SubscriptionDetails = {
+      ...details,
+      status: { ...details.status, outstanding: { balance: 1200000, currency: 'UGX' } },
+      payments: [{ ...details.payments[0], amount: 1000000, amountDue: 2200000, waivedAmount: 0, balance: 1200000 }]
+    };
+    const page = render(() => of(partPaid));
+    const text = page.textContent || '';
+    expect(page.querySelector('.balance-note')?.textContent).toContain('Balance owed: UGX 1,200,000');
+    expect(text).toContain('Price');
+    expect(text).toContain('UGX 2,200,000');
+    expect(page.querySelector('.balance-owed')?.textContent).toContain('UGX 1,200,000');
+  });
+
+  it('shows a waived balance as settled', () => {
+    const waived: SubscriptionDetails = {
+      ...details,
+      payments: [{ ...details.payments[0], amount: 1000000, amountDue: 2200000, waivedAmount: 1200000, balance: 0 }]
+    };
+    const page = render(() => of(waived));
+    expect(page.querySelector('.balance-note')).toBeNull();
+    expect(page.querySelector('.balance-settled')?.textContent).toContain('Settled');
+    expect(page.textContent).toContain('UGX 1,200,000 waived');
+  });
+
+  it('keeps one Amount column for payments made in full', () => {
+    const page = render(() => of(details));
+    expect(page.querySelector('.balance-note')).toBeNull();
+    expect(page.textContent).not.toContain('Price');
+  });
 });

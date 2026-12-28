@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { NgModule } from '@angular/core';
+import { ErrorHandler, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpBackend, HttpClient, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -47,6 +47,7 @@ import { ReleaseNotesComponent } from './shared/release-notes/release-notes.comp
 import { MatDialogModule } from '@angular/material/dialog';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { provideLottieOptions } from 'ngx-lottie';
+import { ChunkLoadErrorHandler } from './core/error-handler/chunk-load-error.handler';
 
 export class CustomMissingTranslationHandler implements MissingTranslationHandler {
   handle(params: MissingTranslationHandlerParams): string {
@@ -90,6 +91,7 @@ export class CustomMissingTranslationHandler implements MissingTranslationHandle
   providers: [
     DatePipe,
     AuthService,
+    { provide: ErrorHandler, useClass: ChunkLoadErrorHandler },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: !environment.OIDC.oidcServerEnabled ? TokenInterceptor : ZitadelTokenInterceptor,

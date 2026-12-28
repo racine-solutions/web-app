@@ -73,14 +73,31 @@ server {
         proxy_pass_request_headers on;
     }
 
-    # Angular app - serve index.html for all routes
+    gzip on;
+    gzip_comp_level 6;
+    gzip_min_length 1024;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_types text/css application/javascript text/javascript application/json image/svg+xml;
+
+    # Angular app - serve index.html for all routes. index.html names the current build's files, so browsers must
+    # check it on every visit; otherwise they keep asking for files a later deploy has removed.
     location / {
+        add_header Cache-Control "no-cache" always;
         try_files $uri $uri/ /index.html;
     }
 
-    # Cache static assets
+    # Runtime configuration (env.js) and translations keep their names across deploys, so they are revalidated
+    # too. ^~ stops the asset regex below from matching them.
+    location ^~ /assets/ {
+        add_header Cache-Control "no-cache" always;
+        try_files $uri =404;
+    }
+
+    # Build output carries a content hash in its name (outputHashing: all), so it can be cached for good.
     location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
         expires 1y;
         add_header Cache-Control "public, immutable";
+        try_files $uri =404;
     }
 }

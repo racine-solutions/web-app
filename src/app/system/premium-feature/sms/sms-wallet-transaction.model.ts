@@ -14,6 +14,10 @@ export interface SmsWalletTransaction {
   previousBalance: number;
   note: string;
   createdOnUtc: string;
+  /** ACTIVE, or REVERSED once Racine Solutions took the top-up back off. Absent from older servers. */
+  status?: 'ACTIVE' | 'REVERSED';
+  reversalReason?: string;
+  reversedOnUtc?: string;
 }
 
 export interface SmsWalletTransactionsPage {

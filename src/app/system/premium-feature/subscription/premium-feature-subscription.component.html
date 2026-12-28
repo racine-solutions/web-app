@@ -94,6 +94,17 @@
           <p class="muted period-used">Period used: {{ percentUsed }}%</p>
         }
 
+        @if (owed > 0) {
+          <div class="balance-note" role="status">
+            <mat-icon>account_balance_wallet</mat-icon>
+            <span>
+              <strong>Balance owed: {{ owedCurrency }} {{ owed | number: '1.0-2' }}.</strong>
+              Part of the current subscription is still unpaid. Access continues until the due date; please clear the
+              balance with Racine Solutions{{ details.renewal?.payTo ? ' (' + details.renewal.payTo + ')' : '' }}.
+            </span>
+          </div>
+        }
+
         <div class="expiry-note">
           <mat-icon>{{ status?.onExpiry === 'READ_ONLY' ? 'lock_open' : 'lock' }}</mat-icon>
           <span>
@@ -151,7 +162,13 @@
                 <tr>
                   <th>Paid on</th>
                   <th>Reference</th>
-                  <th class="numeric">Amount</th>
+                  @if (showsBalances) {
+                    <th class="numeric">Price</th>
+                    <th class="numeric">Paid</th>
+                    <th class="numeric">Balance</th>
+                  } @else {
+                    <th class="numeric">Amount</th>
+                  }
                   <th>Period covered</th>
                   <th>Method</th>
                   <th>Paid by</th>
@@ -162,7 +179,26 @@
                   <tr>
                     <td>{{ payment.paidOn | dateFormat }}</td>
                     <td>{{ payment.reference || '—' }}</td>
-                    <td class="numeric">{{ payment.currency }} {{ payment.amount | number: '1.0-2' }}</td>
+                    @if (showsBalances) {
+                      <td class="numeric">{{ payment.currency }} {{ priceOf(payment) | number: '1.0-2' }}</td>
+                      <td class="numeric">{{ payment.currency }} {{ payment.amount | number: '1.0-2' }}</td>
+                      <td class="numeric">
+                        @if (balanceOf(payment) > 0) {
+                          <span class="balance-owed"
+                            >{{ payment.currency }} {{ balanceOf(payment) | number: '1.0-2' }}</span
+                          >
+                        } @else {
+                          <span class="balance-settled">Settled</span>
+                        }
+                        @if (payment.waivedAmount) {
+                          <div class="muted">
+                            {{ payment.currency }} {{ payment.waivedAmount | number: '1.0-2' }} waived
+                          </div>
+                        }
+                      </td>
+                    } @else {
+                      <td class="numeric">{{ payment.currency }} {{ payment.amount | number: '1.0-2' }}</td>
+                    }
                     <td>{{ payment.periodStart | dateFormat }} – {{ payment.periodEnd | dateFormat }}</td>
                     <td>{{ methodLabel(payment.method) }}</td>
                     <td>{{ payment.paidBy || '—' }}</td>

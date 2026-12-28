@@ -37,11 +37,20 @@ export interface SubscriptionStatus {
   restrictedFrom?: string;
   /** When Fineract last received the subscription from Racine Solutions. */
   lastSyncedAt?: string;
+  /** What is still owed on part-paid subscriptions; absent or null when nothing is owed. */
+  outstanding?: { balance: number; currency?: string } | null;
 }
 
 export interface SubscriptionPayment {
   reference?: string;
+  /** Paid so far. A subscription can be paid in parts, so this may be less than amountDue. */
   amount: number;
+  /** Full price of the period; absent from servers older than part payments, when it equals amount. */
+  amountDue?: number;
+  /** Written off by Racine Solutions. */
+  waivedAmount?: number;
+  /** Still owed for this period. */
+  balance?: number;
   currency: string;
   paidOn?: string;
   periodStart: string;
@@ -49,6 +58,32 @@ export interface SubscriptionPayment {
   plan?: string;
   method?: string;
   paidBy?: string;
+}
+
+/** Full price of a payment's period: amountDue, or the amount paid when the server doesn't send a price. */
+export function priceOf(payment: SubscriptionPayment): number {
+  return payment.amountDue ?? payment.amount;
+}
+
+/** What is still owed for a payment's period, never below zero. */
+export function balanceOf(payment: SubscriptionPayment): number {
+  if (payment.balance != null) {
+    return Math.max(0, payment.balance);
+  }
+  return Math.max(0, priceOf(payment) - payment.amount - (payment.waivedAmount || 0));
+}
+
+/** The total owed, from the status when the server sends it, or else added up from the payments. */
+export function outstandingBalance(
+  details: { status?: SubscriptionStatus; payments?: SubscriptionPayment[] } | null
+): number {
+  if (!details) {
+    return 0;
+  }
+  if (details.status?.outstanding) {
+    return Math.max(0, details.status.outstanding.balance || 0);
+  }
+  return (details.payments || []).reduce((sum, p) => sum + balanceOf(p), 0);
 }
 
 /** A point of contact at the institution who receives renewal reminders. */

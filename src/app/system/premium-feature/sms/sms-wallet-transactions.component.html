@@ -10,7 +10,10 @@
   <mat-card class="wallet-transactions-card">
     <mat-card-header>
       <mat-card-title>Wallet Transactions</mat-card-title>
-      <mat-card-subtitle>Transactions that credit the SMS wallet</mat-card-subtitle>
+      <mat-card-subtitle
+        >Transactions that credit the SMS wallet. A reversed top-up no longer counts towards the
+        balance.</mat-card-subtitle
+      >
     </mat-card-header>
 
     @if (isLoading) {
@@ -47,13 +50,36 @@
             </td>
           </ng-container>
 
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let row">
+              @if (row.status === 'REVERSED') {
+                <span class="status-chip status-reversed">Reversed</span>
+                <div class="reversal-detail">
+                  @if (row.reversedOnUtc) {
+                    {{ row.reversedOnUtc | datetimeFormat: 'DD MMM YYYY, HH:mm' }}
+                  }
+                  @if (row.reversalReason) {
+                    <div>{{ row.reversalReason }}</div>
+                  }
+                </div>
+              } @else {
+                <span class="status-chip status-active">Active</span>
+              }
+            </td>
+          </ng-container>
+
           <ng-container matColumnDef="createdOnUtc">
             <th mat-header-cell *matHeaderCellDef>Created On</th>
             <td mat-cell *matCellDef="let row">{{ row.createdOnUtc | datetimeFormat: 'DD MMM YYYY, HH:mm' }}</td>
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            [class.reversed-row]="row.status === 'REVERSED'"
+          ></tr>
           <tr class="mat-row" *matNoDataRow>
             <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
               No wallet transactions found.

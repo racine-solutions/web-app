@@ -8,7 +8,10 @@
 
 import {
   SubscriptionStatus,
+  balanceOf,
   distinctReminderNumbers,
+  outstandingBalance,
+  priceOf,
   graceDaysLeft,
   isReadOnly,
   statusSummary,
@@ -76,5 +79,26 @@ describe('subscription status helpers', () => {
     expect(statusTone('WARNING')).toBe('warning');
     expect(statusTone('CRITICAL')).toBe('critical');
     expect(statusTone('UNKNOWN')).toBe('none');
+  });
+
+  it('reads a part-paid payment, and treats one from an older server as paid in full', () => {
+    const base = { currency: 'UGX', periodStart: '2027-05-09', periodEnd: '2028-05-08' };
+    const part = { ...base, amount: 1000000, amountDue: 2200000, waivedAmount: 0, balance: 1200000 };
+    const old = { ...base, amount: 6000000 };
+    expect(priceOf(part)).toBe(2200000);
+    expect(balanceOf(part)).toBe(1200000);
+    expect(priceOf(old)).toBe(6000000);
+    expect(balanceOf(old)).toBe(0);
+    expect(balanceOf({ ...base, amount: 700000, amountDue: 2200000, waivedAmount: 200000 })).toBe(1300000);
+  });
+
+  it('takes the amount owed from the status, or adds it up from the payments', () => {
+    const base = { currency: 'UGX', periodStart: '2027-05-09', periodEnd: '2028-05-08' };
+    const payments = [{ ...base, amount: 1000000, amountDue: 2200000, balance: 1200000 }];
+    expect(outstandingBalance({ status: status({ outstanding: { balance: 500, currency: 'UGX' } }), payments })).toBe(
+      500
+    );
+    expect(outstandingBalance({ status: status({}), payments })).toBe(1200000);
+    expect(outstandingBalance(null)).toBe(0);
   });
 });

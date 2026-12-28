@@ -63,6 +63,7 @@ export class SmsWalletTransactionsComponent implements OnInit {
     'smsCredit',
     'previousBalance',
     'note',
+    'status',
     'createdOnUtc'
   ];
   dataSource = new MatTableDataSource<SmsWalletTransaction>([]);
